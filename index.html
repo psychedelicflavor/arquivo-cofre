@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1d9bf0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Arquivo" />
+  <title>Arquivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0f2f5;
+      --fg: #1c1e21;
+      --card: #ffffff;
+      --muted: #65676b;
+      --line: #d3d6db;
+      --primary: #1d9bf0;
+      --accent: #e7f3ff;
+      --danger: #e41e3f;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100dvh;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .top {
+      position: sticky; top: 0; z-index: 5;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 12px;
+    }
+    .brand {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    }
+    .mark { font-weight: 700; letter-spacing: 0.14em; font-size: 12px; color: var(--primary); }
+    .who { color: var(--muted); font-size: 12px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    h1 { font-size: 22px; margin: 8px 0 0; font-weight: 700; }
+    .tabs { display: flex; gap: 8px; margin-top: 12px; }
+    .tabs button, .btn, .btn-ghost, .btn-danger {
+      border-radius: 999px; border: 0; padding: 10px 16px; font-weight: 600;
+    }
+    .tabs button { background: var(--accent); color: var(--fg); }
+    .tabs button.on { background: var(--primary); color: #fff; }
+    .sair { background: transparent; color: var(--muted); border: 0; font-weight: 600; padding: 6px 0; }
+    main { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); max-width: 980px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(0,0,0,.06);
+      padding: 16px;
+    }
+    .hint { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 0 0 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { background: var(--primary); color: #fff; }
+    .btn-ghost { background: var(--accent); color: var(--fg); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn[disabled], .btn-ghost[disabled], .btn-danger[disabled] { opacity: .5; cursor: default; }
+    .fila { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .fila li { font-size: 13px; color: var(--muted); }
+    .fila .ok { color: #057a55; }
+    .fila .erro { color: var(--danger); }
+    .bar { height: 6px; background: #e4e6eb; border-radius: 99px; overflow: hidden; margin-top: 12px; }
+    .bar > span { display: block; height: 100%; background: var(--primary); width: 0; }
+    .tools { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .tools input[type="search"], .tools input[type="date"], .tools select, .login input {
+      width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 12px 14px;
+    }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .chips button { white-space: nowrap; }
+    .resumo { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    @media (min-width: 720px) { .grid { grid-template-columns: repeat(6, 1fr); gap: 8px; } }
+    .tile {
+      position: relative; aspect-ratio: 1; border: 0; padding: 0; border-radius: 12px; overflow: hidden;
+      background: #111; color: #fff;
+    }
+    .tile img, .tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tile .ph { display: grid; place-items: center; height: 100%; font-size: 12px; letter-spacing: .04em; padding: 8px; text-align: center; }
+    .tile .sel {
+      position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; border-radius: 99px;
+      background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center; font-size: 13px;
+    }
+    .tile.on { outline: 3px solid var(--primary); }
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; color: var(--muted); font-size: 14px; }
+    .selbar {
+      position: sticky; bottom: calc(8px + env(safe-area-inset-bottom));
+      display: flex; gap: 8px; justify-content: space-between; align-items: center;
+      background: #242526; color: #fff; border-radius: 16px; padding: 10px 12px; margin-top: 12px;
+    }
+    .login-wrap { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+    .login { width: min(420px, 100%); }
+    .login h1 { margin-top: 0; }
+    .erro { color: var(--danger); font-size: 14px; min-height: 1.2em; }
+    .visor {
+      position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.92);
+      display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+    }
+    .visor .palco { flex: 1; display: grid; place-items: center; min-height: 0; }
+    .visor img, .visor video { max-width: 100%; max-height: 78dvh; object-fit: contain; }
+    .visor .nome { color: #fff; font-size: 14px; margin: 8px 0; text-align: center; }
+    .visor .acoes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .vazio { color: var(--muted); text-align: center; padding: 32px 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="application/json" id="cfg">{"url":"https://ifpcahwsvbmbgyzfrlbw.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlmcGNhaHdzdmJtYmd5emZybGJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkxNTIxNTMsImV4cCI6MjA3NDcyODE1M30.MhxsuqnCNLf_5HEGhbomfgbHejDpkcQoLTKbkdw8KM8"}</script>
+  <script src="./supabase.js"></script>
+  <script>
+    const cfg = JSON.parse(document.getElementById('cfg').textContent)
+    const db = supabase.createClient(cfg.url, cfg.key, {
+      auth: { persistSession: true, storageKey: 'arquivo-auth' }
+    })
+
+    const state = {
+      view: 'enviar',
+      session: null,
+      resumo: null,
+      itens: [],
+      total: 0,
+      page: 0,
+      pageSize: 48,
+      tipo: 'tudo',
+      busca: '',
+      de: '',
+      ate: '',
+      ordem: 'novos',
+      urls: {},
+      selecionados: new Set(),
+      modoSelecao: false,
+      enviando: false,
+      feitos: 0,
+      totalEnvio: 0,
+      fila: [],
+      visor: null,
+      erroLogin: ''
+    }
+
+    const tipos = [
+      ['tudo', 'Tudo'],
+      ['imagem', 'Fotos'],
+      ['video', 'Vídeos'],
+      ['audio', 'Áudio'],
+      ['outro', 'Outros']
+    ]
+
+    function $(sel, root = document) { return root.querySelector(sel) }
+    function bytes(n) {
+      const v = Number(n) || 0
+      if (v < 1024) return v + ' B'
+      if (v < 1024 * 1024) return (v / 1024).toFixed(1).replace('.', ',') + ' KB'
+      if (v < 1024 * 1024 * 1024) return (v / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB'
+      return (v / 1024 / 1024 / 1024).toFixed(2).replace('.', ',') + ' GB'
+    }
+    function tipoDe(file) {
+      const nome = (file.name || '').toLowerCase()
+      const mime = (file.type || '').toLowerCase()
+      if (mime.startsWith('image/') || /\.(jpe?g|png|gif|webp|heic|heif|dng|bmp)$/.test(nome)) return 'imagem'
+      if (mime.startsWith('video/') || /\.(mov|mp4|m4v|webm|avi)$/.test(nome)) return 'video'
+      if (mime.startsWith('audio/') || /\.(mp3|m4a|wav|aac|ogg)$/.test(nome)) return 'audio'
+      return 'outro'
+    }
+    function extDe(nome) {
+      const i = nome.lastIndexOf('.')
+      return i >= 0 ? nome.slice(i).slice(0, 8) : ''
+    }
+    function nomeSeguro(nome) {
+      const base = (nome || 'arquivo').split(/[/\\]/).pop()
+      const limpo = base.replace(/[^\w.\- ()[\]]+/g, '_').slice(0, 80)
+      return limpo || 'arquivo'
+    }
+    function dataPt(iso) {
+      if (!iso) return ''
+      const d = new Date(iso)
+      if (Number.isNaN(d.getTime())) return ''
+      return d.toLocaleDateString('pt-BR')
+    }
+
+    function lerExifData(view) {
+      if (view.byteLength < 16 || view.getUint16(0) !== 0xffd8) return null
+      let offset = 2
+      while (offset + 4 < view.byteLength) {
+        const marker = view.getUint16(offset)
+        if (marker === 0xffda) break
+        const size = view.getUint16(offset + 2)
+        if (marker === 0xffe1) return dataNoExif(view, offset + 4, size - 2)
+        if (size < 2) break
+        offset += 2 + size
+      }
+      return null
+    }
+    function dataNoExif(view, start, length) {
+      if (start + 14 > view.byteLength) return null
+      if (view.getUint32(start) !== 0x45786966) return null
+      const tiff = start + 6
+      const le = view.getUint16(tiff) === 0x4949
+      const u16 = (o) => view.getUint16(o, le)
+      const u32 = (o) => view.getUint32(o, le)
+      if (tiff + 8 > view.byteLength || u16(tiff + 2) !== 42) return null
+      const end = Math.min(view.byteLength, start + length)
+      function scan(ifd) {
+        if (ifd + 2 > end) return null
+        const n = u16(ifd)
+        let sub = 0
+        let found = null
+        for (let i = 0; i < n; i++) {
+          const e = ifd + 2 + i * 12
+          if (e + 12 > end) break
+          const tag = u16(e)
+          const type = u16(e + 2)
+          const count = u32(e + 4)
+          if (tag === 0x8769 && type === 4) sub = tiff + u32(e + 8)
+          if ((tag === 0x9003 || tag === 0x9004 || tag === 0x0132) && type === 2 && count >= 19) {
+            let vo = count > 4 ? tiff + u32(e + 8) : e + 8
+            if (vo + 19 <= view.byteLength) {
+              let s = ''
+              for (let k = 0; k < 19; k++) s += String.fromCharCode(view.getUint8(vo + k))
+              const m = s.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/)
+              if (m) found = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`)
+            }
+          }
+        }
+        return found || (sub ? scan(sub) : null)
+      }
+      return scan(tiff + u32(tiff + 4))
+    }
+    async function quandoCapturou(file) {
+      const nome = (file.name || '').toLowerCase()
+      if (file.type === 'image/jpeg' || /\.jpe?g$/.test(nome)) {
+        try {
+          const buf = await file.slice(0, 256 * 1024).arrayBuffer()
+          const d = lerExifData(new DataView(buf))
+          if (d && !Number.isNaN(d.getTime())) return d.toISOString()
+        } catch (_) {}
+      }
+      const lm = file.lastModified ? new Date(file.lastModified) : new Date()
+      return lm.toISOString()
+    }
+
+    function render() {
+      const app = document.getElementById('app')
+      if (!state.session) {
+        app.innerHTML = `
+          <div class="login-wrap">
+            <form class="card login" id="login">
+              <div class="mark">MEMORIAS</div>
+              <h1>Arquivo</h1>
+              <p class="hint">Cofre pessoal. A mesma casa, separado de evento, chave e feed. Entra com a conta que você já tem.</p>
+              <div class="tools">
+                <input name="email" type="email" autocomplete="username" placeholder="E-mail" required />
+                <input name="senha" type="password" autocomplete="current-password" placeholder="Senha" required />
+              </div>
+              <button class="btn" type="submit">Entrar</button>
+              <p class="erro" id="erroLogin"></p>
+            </form>
+          </div>`
+        $('#erroLogin').textContent = state.erroLogin
+        $('#login').onsubmit = async (ev) => {
+          ev.preventDefault()
+          state.erroLogin = ''
+          const fd = new FormData(ev.target)
+          const { error } = await db.auth.signInWithPassword({
+            email: String(fd.get('email') || '').trim(),
+            password: String(fd.get('senha') || '')
+          })
+          if (error) {
+            state.erroLogin = 'E-mail ou senha não batem.'
+            render()
+          }
+        }
+        return
+      }
+
+      const email = state.session.user.email || ''
+      app.innerHTML = `
+        <header class="top">
+          <div class="brand">
+            <div class="mark">MEMORIAS</div>
+            <div class="who"></div>
+          </div>
+          <h1>Arquivo</h1>
+          <div class="tabs">
+            <button type="button" data-view="enviar" class="${state.view === 'enviar' ? 'on' : ''}">Enviar</button>
+            <button type="button" data-view="ver" class="${state.view === 'ver' ? 'on' : ''}">Ver</button>
+            <button type="button" class="sair" id="sair">Sair</button>
+          </div>
+        </header>
+        <main id="miolo"></main>`
+      $('.who').textContent = email
+      $('.who').title = email
+      document.querySelectorAll('[data-view]').forEach((b) => {
+        b.onclick = () => {
+          state.view = b.dataset.view
+          state.visor = null
+          render()
+          if (state.view === 'ver') carregar()
+        }
+      })
+      $('#sair').onclick = async () => {
+        await db.auth.signOut()
+      }
+      if (state.view === 'enviar') pintarEnvio()
+      else pintarAcervo()
+    }
+
+    function pintarEnvio() {
+      $('#miolo').innerHTML = `
+        <section class="card">
+          <p class="hint">Escolhe as fotos, os vídeos ou os arquivos. O celular não entrega a galeria inteira de uma vez — manda em levas. Cada leva entra no cofre e sai da fila.</p>
+          <div class="row">
+            <button class="btn" type="button" id="btnFotos">Fotos e vídeos</button>
+            <button class="btn-ghost" type="button" id="btnTudo">Qualquer arquivo</button>
+          </div>
+          <input id="pickerFotos" class="hidden" type="file" accept="image/*,video/*,.heic,.heif" multiple />
+          <input id="pickerTudo" class="hidden" type="file" multiple />
+          <div class="bar"><span id="bar"></span></div>
+          <ul class="fila" id="fila"></ul>
+        </section>`
+      $('#btnFotos').onclick = () => $('#pickerFotos').click()
+      $('#btnTudo').onclick = () => $('#pickerTudo').click()
+      $('#pickerFotos').onchange = (e) => receber(e.target.files, e.target)
+      $('#pickerTudo').onchange = (e) => receber(e.target.files, e.target)
+      pintarFila()
+    }
+
+    function pintarFila() {
+      const fila = $('#fila')
+      const bar = $('#bar')
+      if (!fila || !bar) return
+      const pct = state.totalEnvio ? Math.round((state.feitos / state.totalEnvio) * 100) : 0
+      bar.style.width = pct + '%'
+      fila.replaceChildren()
+      if (state.enviando) {
+        const li = document.createElement('li')
+        li.textContent = `Enviando ${state.feitos} de ${state.totalEnvio}`
+        fila.appendChild(li)
+      }
+      for (const item of state.fila.slice(-12)) {
+        const li = document.createElement('li')
+        li.className = item.ok ? 'ok' : 'erro'
+        li.textContent = item.ok ? item.nome + ' — guardado' : item.nome + ' — ' + item.msg
+        fila.appendChild(li)
+      }
+    }
+
+    async function receber(fileList, input) {
+      const files = [...(fileList || [])]
+      input.value = ''
+      if (!files.length || state.enviando) return
+      state.enviando = true
+      state.feitos = 0
+      state.totalEnvio = files.length
+      pintarFila()
+      const uid = state.session.user.id
+      for (const file of files) {
+        const r = await enviarUm(uid, file)
+        state.feitos += 1
+        state.fila.push(r)
+        pintarFila()
+      }
+      state.enviando = false
+      pintarFila()
+    }
+
+    async function enviarUm(uid, file) {
+      const id = crypto.randomUUID()
+      const nome = nomeSeguro(file.name)
+      const path = `${uid}/${id}${extDe(nome)}`
+      const tipo = tipoDe(file)
+      const capturado = await quandoCapturou(file)
+      const up = await db.storage.from('arquivo').upload(path, file, {
+        contentType: file.type || 'application/octet-stream',
+        upsert: false
+      })
+      if (up.error) return { ok: false, nome, msg: up.error.message || 'não entrou' }
+      const ins = await db.from('arquivo_itens').insert({
+        owner_id: uid,
+        nome: file.name || nome,
+        tipo,
+        mime: file.type || null,
+        bytes: file.size || 0,
+        storage_path: path,
+        capturado_em: capturado
+      })
+      if (ins.error) {
+        await db.storage.from('arquivo').remove([path])
+        return { ok: false, nome, msg: ins.error.message || 'não registrou' }
+      }
+      return { ok: true, nome }
+    }
+
+    function pintarAcervo() {
+      const chips = tipos.map(([id, rotulo]) =>
+        `<button type="button" data-tipo="${id}" class="${state.tipo === id ? 'btn' : 'btn-ghost'}">${rotulo}</button>`
+      ).join('')
+      $('#miolo').innerHTML = `
+        <div class="tools">
+          <input id="busca" type="search" placeholder="Nome do arquivo" value="" />
+          <div class="row">
+            <input id="de" type="date" />
+            <input id="ate" type="date" />
+            <select id="ordem">
+              <option value="novos">Mais recentes</option>
+              <option value="antigos">Mais antigos</option>
+              <option value="maiores">Maiores</option>
+            </select>
+          </div>
+          <div class="chips">${chips}</div>
+          <div class="row">
+            <button class="btn-ghost" type="button" id="aplicar">Filtrar</button>
+            <button class="btn-ghost" type="button" id="marcar">${state.modoSelecao ? 'Cancelar seleção' : 'Selecionar'}</button>
+          </div>
+        </div>
+        <p class="resumo" id="resumo"></p>
+        <div class="grid" id="grid"></div>
+        <div class="pager">
+          <button class="btn-ghost" type="button" id="antes">Anterior</button>
+          <span id="pagina"></span>
+          <button class="btn-ghost" type="button" id="depois">Próxima</button>
+        </div>
+        <div class="selbar hidden" id="selbar">
+          <span id="selcount"></span>
+          <div class="row">
+            <button class="btn" type="button" id="baixarSel">Baixar</button>
+            <button class="btn-danger" type="button" id="apagarSel">Apagar</button>
+          </div>
+        </div>`
+      $('#busca').value = state.busca
+      $('#de').value = state.de
+      $('#ate').value = state.ate
+      $('#ordem').value = state.ordem
+      $('#aplicar').onclick = () => {
+        state.busca = $('#busca').value.trim()
+        state.de = $('#de').value
+        state.ate = $('#ate').value
+        state.ordem = $('#ordem').value
+        state.page = 0
+        carregar()
+      }
+      $('#busca').onkeydown = (e) => { if (e.key === 'Enter') $('#aplicar').click() }
+      document.querySelectorAll('[data-tipo]').forEach((b) => {
+        b.onclick = () => {
+          state.tipo = b.dataset.tipo
+          state.page = 0
+          render()
+          carregar()
+        }
+      })
+      $('#marcar').onclick = () => {
+        state.modoSelecao = !state.modoSelecao
+        if (!state.modoSelecao) state.selecionados.clear()
+        render()
+        carregar(false)
+      }
+      $('#antes').onclick = () => { if (state.page > 0) { state.page -= 1; carregar() } }
+      $('#depois').onclick = () => {
+        if ((state.page + 1) * state.pageSize < state.total) { state.page += 1; carregar() }
+      }
+      $('#baixarSel').onclick = baixarSelecao
+      $('#apagarSel').onclick = apagarSelecao
+      pintarItens()
+    }
+
+    function pintarItens() {
+      const resumo = $('#resumo')
+      const grid = $('#grid')
+      const pagina = $('#pagina')
+      if (!grid) return
+      const r = state.resumo
+      resumo.textContent = r ? `${r.itens} arquivos · ${bytes(r.bytes)}` : ''
+      const pages = Math.max(1, Math.ceil(state.total / state.pageSize))
+      pagina.textContent = state.total ? `${state.page + 1} / ${pages}` : ''
+      grid.replaceChildren()
+      if (!state.itens.length) {
+        const v = document.createElement('div')
+        v.className = 'vazio'
+        v.style.gridColumn = '1 / -1'
+        v.textContent = 'Nada por aqui com esse filtro.'
+        grid.appendChild(v)
+      }
+      for (const item of state.itens) {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.className = 'tile' + (state.selecionados.has(item.id) ? ' on' : '')
+        const url = state.urls[item.storage_path]
+        if (item.tipo === 'imagem' && url) {
+          const img = document.createElement('img')
+          img.alt = ''
+          img.loading = 'lazy'
+          img.decoding = 'async'
+          img.src = url
+          b.appendChild(img)
+        } else if (item.tipo === 'video' && url) {
+          const video = document.createElement('video')
+          video.muted = true
+          video.playsInline = true
+          video.preload = 'metadata'
+          video.src = url
+          b.appendChild(video)
+        } else {
+          const ph = document.createElement('div')
+          ph.className = 'ph'
+          ph.textContent = (item.tipo || 'arquivo').toUpperCase()
+          b.appendChild(ph)
+        }
+        if (state.modoSelecao) {
+          const mark = document.createElement('span')
+          mark.className = 'sel'
+          mark.textContent = state.selecionados.has(item.id) ? '✓' : ''
+          b.appendChild(mark)
+        }
+        b.onclick = () => {
+          if (state.modoSelecao) {
+            if (state.selecionados.has(item.id)) state.selecionados.delete(item.id)
+            else state.selecionados.add(item.id)
+            pintarItens()
+            return
+          }
+          abrir(item)
+        }
+        grid.appendChild(b)
+      }
+      const bar = $('#selbar')
+      if (bar) {
+        bar.classList.toggle('hidden', !state.modoSelecao)
+        $('#selcount').textContent = state.selecionados.size + ' escolhidos'
+      }
+    }
+
+    async function carregar(buscarUrls = true) {
+      let q = db.from('arquivo_itens').select('*', { count: 'exact' })
+      if (state.tipo !== 'tudo') q = q.eq('tipo', state.tipo)
+      if (state.busca) q = q.ilike('nome', `%${state.busca.replace(/[%_]/g, '')}%`)
+      if (state.de) q = q.gte('capturado_em', state.de + 'T00:00:00')
+      if (state.ate) q = q.lte('capturado_em', state.ate + 'T23:59:59')
+      if (state.ordem === 'antigos') q = q.order('capturado_em', { ascending: true })
+      else if (state.ordem === 'maiores') q = q.order('bytes', { ascending: false })
+      else q = q.order('capturado_em', { ascending: false })
+      const from = state.page * state.pageSize
+      const { data, count, error } = await q.range(from, from + state.pageSize - 1)
+      if (error) {
+        state.itens = []
+        state.total = 0
+      } else {
+        state.itens = data || []
+        state.total = count || 0
+      }
+      const res = await db.rpc('arquivo_resumo')
+      if (!res.error && res.data && res.data[0]) state.resumo = res.data[0]
+      if (buscarUrls && state.itens.length) {
+        const paths = state.itens.map((i) => i.storage_path)
+        const signed = await db.storage.from('arquivo').createSignedUrls(paths, 60 * 60)
+        state.urls = {}
+        for (const row of signed.data || []) {
+          if (row.signedUrl && row.path) state.urls[row.path] = row.signedUrl
+        }
+      }
+      if (state.view === 'ver') pintarItens()
+    }
+
+    async function urlBaixar(item) {
+      const { data, error } = await db.storage.from('arquivo').createSignedUrl(item.storage_path, 60 * 10, {
+        download: item.nome || true
+      })
+      if (error || !data?.signedUrl) return null
+      return data.signedUrl
+    }
+
+    function abrir(item) {
+      const url = state.urls[item.storage_path]
+      const visor = document.createElement('div')
+      visor.className = 'visor'
+      const palco = document.createElement('div')
+      palco.className = 'palco'
+      if (item.tipo === 'imagem' && url) {
+        const img = document.createElement('img')
+        img.alt = item.nome || ''
+        img.src = url
+        palco.appendChild(img)
+      } else if (item.tipo === 'video' && url) {
+        const video = document.createElement('video')
+        video.controls = true
+        video.playsInline = true
+        video.src = url
+        palco.appendChild(video)
+      } else if (item.tipo === 'audio' && url) {
+        const audio = document.createElement('audio')
+        audio.controls = true
+        audio.src = url
+        palco.appendChild(audio)
+      } else {
+        const ph = document.createElement('div')
+        ph.className = 'ph'
+        ph.textContent = item.nome || 'Arquivo'
+        palco.appendChild(ph)
+      }
+      const nome = document.createElement('div')
+      nome.className = 'nome'
+      nome.textContent = `${item.nome || 'Arquivo'} · ${bytes(item.bytes)} · ${dataPt(item.capturado_em)}`
+      const acoes = document.createElement('div')
+      acoes.className = 'acoes'
+      const fechar = document.createElement('button')
+      fechar.className = 'btn-ghost'
+      fechar.type = 'button'
+      fechar.textContent = 'Fechar'
+      fechar.onclick = () => visor.remove()
+      const baixar = document.createElement('button')
+      baixar.className = 'btn'
+      baixar.type = 'button'
+      baixar.textContent = 'Baixar'
+      baixar.onclick = async () => {
+        const href = await urlBaixar(item)
+        if (href) location.href = href
+      }
+      const apagar = document.createElement('button')
+      apagar.className = 'btn-danger'
+      apagar.type = 'button'
+      apagar.textContent = 'Apagar'
+      apagar.onclick = async () => {
+        if (!confirm('Apagar este arquivo do cofre?')) return
+        await apagarIds([item.id])
+        visor.remove()
+      }
+      acoes.append(fechar, baixar, apagar)
+      visor.append(palco, nome, acoes)
+      document.body.appendChild(visor)
+    }
+
+    async function baixarSelecao() {
+      const ids = state.selecionados
+      for (const item of state.itens) {
+        if (!ids.has(item.id)) continue
+        const href = await urlBaixar(item)
+        if (!href) continue
+        const a = document.createElement('a')
+        a.href = href
+        a.rel = 'noopener'
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+        await new Promise((r) => setTimeout(r, 400))
+      }
+    }
+
+    async function apagarSelecao() {
+      const ids = [...state.selecionados]
+      if (!ids.length) return
+      if (!confirm(`Apagar ${ids.length} arquivo(s) do cofre?`)) return
+      await apagarIds(ids)
+      state.selecionados.clear()
+    }
+
+    async function apagarIds(ids) {
+      const alvos = state.itens.filter((i) => ids.includes(i.id))
+      const paths = alvos.map((i) => i.storage_path)
+      await db.from('arquivo_itens').delete().in('id', ids)
+      if (paths.length) await db.storage.from('arquivo').remove(paths)
+      await carregar()
+    }
+
+    db.auth.onAuthStateChange((_event, session) => {
+      const antes = state.session?.user?.id || null
+      const agora = session?.user?.id || null
+      state.session = session
+      if (antes === agora) return
+      render()
+      if (session && state.view === 'ver') carregar()
+    })
+    db.auth.getSession().then(({ data }) => {
+      state.session = data.session
+      render()
+    })
+  </script>
+</body>
+</html>
